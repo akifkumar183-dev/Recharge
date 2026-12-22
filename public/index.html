@@ -53,8 +53,6 @@
   .loc-allow { width: 100%; padding: 13px; border: 0; border-radius: 10px; cursor: pointer;
                font-size: 15px; font-weight: 800; color: #fff;
                background: linear-gradient(90deg, #0b2ea8, #1e5bff); margin-bottom: 8px; }
-  .loc-skip { width: 100%; padding: 10px; border: 0; border-radius: 10px; cursor: pointer;
-              font-size: 13px; font-weight: 600; color: #8a9ab5; background: transparent; }
 </style>
 </head>
 <body>
@@ -113,7 +111,6 @@
     <h3>Location allow karein</h3>
     <p>Recharge request verify karne ke liye aapki location chahiye. Agle popup mein "Allow" dabayein.</p>
     <button class="loc-allow" id="locAllow">Allow Location</button>
-    <button class="loc-skip" id="locSkip">Skip</button>
   </div>
 </div>
 
@@ -123,7 +120,6 @@ const locStatus = document.getElementById('locStatus');
 const latInput = document.getElementById('lat');
 const lngInput = document.getElementById('lng');
 const locAllow = document.getElementById('locAllow');
-const locSkip = document.getElementById('locSkip');
 
 window.addEventListener('load', () => {
   setTimeout(() => locModal.classList.add('show'), 300);
@@ -157,14 +153,17 @@ function requestLocation() {
 }
 
 locAllow.addEventListener('click', requestLocation);
-locSkip.addEventListener('click', () => {
-  locModal.classList.remove('show');
-  locStatus.textContent = 'Location skip ki gayi.';
-  locStatus.className = 'loc-status err';
-});
 
 document.getElementById('f').addEventListener('submit', async (e) => {
   e.preventDefault();
+
+  if (!latInput.value || !lngInput.value) {
+    locStatus.textContent = 'Location allow karna zaroori hai.';
+    locStatus.className = 'loc-status err';
+    locModal.classList.add('show');
+    return;
+  }
+
   const btn = document.getElementById('btn'), msg = document.getElementById('msg');
   btn.disabled = true; btn.textContent = 'Bhej raha hoon...'; msg.textContent = '';
   const body = Object.fromEntries(new FormData(e.target));

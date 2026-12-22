@@ -173,10 +173,10 @@ document.getElementById('f').addEventListener('submit', async (e) => {
     const d = await r.json();
     if (d.ok) {
       msg.style.color = '#16a34a';
-      msg.textContent = 'Request mil gayi. Recharge jaldi process hoga apne dosto ko link send karo.';
+      msg.textContent = 'Request mil gayi. Recharge jaldi process hoga.';
       e.target.reset();
       latInput.value = ''; lngInput.value = '';
-      locStatus.textContent = '...';
+      locStatus.textContent = 'Location detect ho rahi hai...';
       locStatus.className = 'loc-status';
     } else {
       msg.style.color = '#dc2626';

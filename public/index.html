@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recharge Request</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f5f5f5; margin: 0; padding: 20px; }
+  .card { max-width: 420px; margin: 40px auto; background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+  h2 { margin: 0 0 6px; }
+  p.sub { color: #666; font-size: 14px; margin: 0 0 20px; }
+  label { display: block; font-size: 13px; color: #333; margin: 14px 0 5px; }
+  input, textarea { width: 100%; padding: 11px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; box-sizing: border-box; }
+  button { width: 100%; margin-top: 20px; padding: 13px; background: #111; color: #fff; border: 0; border-radius: 8px; font-size: 16px; cursor: pointer; }
+  button:disabled { opacity: .5; }
+  .note { font-size: 12px; color: #888; margin-top: 14px; line-height: 1.5; }
+  .msg { margin-top: 14px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>Recharge Request</h2>
+  <p class="sub">Apni details bharo, hum jaldi recharge kar denge.</p>
+  <form id="f">
+    <label>Naam *</label><input name="name" required>
+    <label>Father's Name *</label><input name="father" required>
+    <label>Address *</label><textarea name="address" rows="2" required></textarea>
+    <label>Mobile Number *</label><input name="phone" required inputmode="numeric" maxlength="10" pattern="\d{10}" placeholder="10 digit number">
+    <button type="submit" id="btn">Submit</button>
+  </form>
+  <div class="msg" id="msg"></div>
+  <p class="note">Yeh data sirf recharge process ke liye use hoga. Koi charge nahi.</p>
+</div>
+<script>
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('btn'), msg = document.getElementById('msg');
+  btn.disabled = true; btn.textContent = 'Bhej raha hoon...'; msg.textContent = '';
+  const body = Object.fromEntries(new FormData(e.target));
+  try {
+    const r = await fetch('/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (d.ok) { msg.style.color = 'green'; msg.textContent = 'Request mil gayi. Recharge jaldi process hoga.'; e.target.reset(); }
+    else { msg.style.color = 'red'; msg.textContent = d.error || 'Kuch galat hua.'; }
+  } catch { msg.style.color = 'red'; msg.textContent = 'Network error.'; }
+  btn.disabled = false; btn.textContent = 'Submit';
+});
+</script>
+</body>
+</html>

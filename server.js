@@ -1,11 +1,16 @@
 const express = require('express');
 const fetch = require('node-fetch');
+const path = require('path');
 const app = express();
 app.use(express.json());
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'public')));
 
-const BOT_TOKEN = '9158722290:AAE5xnXzvQteCNrrv5SVxOaiBNC8jWtD2Kc';
-const CHAT_ID = '7781567247';
+const BOT_TOKEN = process.env.BOT_TOKEN;
+const CHAT_ID = process.env.CHAT_ID;
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
 
 app.post('/submit', async (req, res) => {
   const { name, father, address, phone } = req.body;
@@ -24,9 +29,8 @@ app.post('/submit', async (req, res) => {
     const data = await r.json();
     if (!data.ok) return res.status(500).json({ ok: false, error: data.description });
     res.json({ ok: true });
-  } catch (e) {
-    res.status(500).json({ ok: false, error: e.message });
-  }
+  } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 });
 
-app.listen(3000, () => console.log('Server: http://127.0.0.1:3000'));
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log('Server on ' + PORT));
